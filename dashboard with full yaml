@@ -1,0 +1,722 @@
+button_card_templates:
+  stack3_center:
+    show_icon: false
+    show_name: false
+    styles:
+      card:
+        - position: relative
+        - width: 65px
+        - height: 85px
+        - background: none
+        - border: none
+        - overflow: visible
+        - padding: 0
+        - margin: 0
+      grid:
+        - place-self: center
+      custom_fields:
+        effects:
+          - position: absolute
+          - inset: 0
+          - margin: auto
+          - display: grid
+          - place-items: center
+          - z-index: 1
+        casing:
+          - position: absolute
+          - inset: 0
+          - margin: auto
+          - display: grid
+          - place-items: center
+          - z-index: 2
+        button:
+          - position: absolute
+          - inset: 0
+          - margin: auto
+          - display: grid
+          - place-items: center
+          - z-index: 3
+    custom_fields:
+      effects:
+        card:
+          type: custom:button-card
+          template: button_effects
+          entity: light.living
+          styles:
+            card:
+              - width: 65px
+              - height: 65px
+              - '--effect-on': |
+                  [[[
+                    return entity.state === 'on' ? 1 : 0;
+                  ]]]
+      casing:
+        card:
+          type: custom:button-card
+          template: casing_properties
+      button:
+        card:
+          type: custom:button-card
+          template: button_properties
+  casing_properties:
+    show_icon: false
+    show_name: false
+    styles:
+      card:
+        - z-index: 2
+        - width: 40px
+        - height: 40px
+        - border-radius: 50%
+        - border: 1px solid rgba(0,0,0,.25)
+        - background: '#f9f7ef'
+        - box-shadow: >
+            2px 2px 4px rgba(0,0,0,.25), inset 0 1px 1px rgba(255,255,255,.85),
+            0 2px 3px rgba(0,0,0,.18)
+  button_properties:
+    show_name: false
+    show_icon: true
+    triggers_update:
+      - input_text.living_effect
+      - light.living
+    styles:
+      card:
+        - z-index: 3
+        - width: 30px
+        - height: 30px
+        - border-radius: 50%
+        - border: 2px solid rgba(0,0,0,.25)
+        - background: |
+            [[[
+              const eff = (states['light.living']?.attributes?.effect || '').toLowerCase();
+              const target = (variables.effect_target || '').toLowerCase();
+              const active = eff === target;
+              const base = active ? variables.card_color_on : "#f5f0eb";
+              const light = active ? "#fff" : "#fcfafa";
+              return `linear-gradient(to bottom, ${light} 0%, ${base} 100%)`;
+            ]]]
+        - box-shadow: |
+            [[[
+              const eff = states['light.living']?.attributes?.effect || 'none';
+              const on  = (eff === variables.effect_target);
+              return on
+                ? ".4px .4px 1px rgba(0,0,0,.95), inset 1px 1px 1px rgba(0,0,0,.10)"
+                : "4px 6px 9px rgba(0,0,0,.38), -4px -4px 7px rgba(255,255,255,.72)";
+            ]]]
+      icon:
+        - width: 22px
+        - height: 22px
+        - color: |
+            [[[
+              const eff = (states['light.living']?.attributes?.effect || '').toLowerCase();
+              const target = (variables.effect_target || '').toLowerCase();
+              return eff === target ? variables.icon_color_on : '#777';
+            ]]]
+  button_effects:
+    show_name: false
+    styles:
+      card:
+        - z-index: 1
+        - pointer-events: none
+        - width: 65px
+        - height: 65px
+        - border: none
+    card_mod:
+      style: |
+        /*@keyframes spin { to { transform: rotate(360deg); } }*/
+
+        @keyframes spin-wobble {
+          0%   { transform: rotate(  0deg) translate(0px, 0px)                   scale(1); }
+          25%  { transform: rotate( 90deg) translate(var(--wobble-amp, 1.5px),  calc(var(--wobble-amp, 1.5px) * -1)) scale(calc(1 + var(--wobble-scale, .02))); }
+          50%  { transform: rotate(180deg) translate(0px,  var(--wobble-amp, 1.5px))     scale(1); }
+          75%  { transform: rotate(270deg) translate(calc(var(--wobble-amp, 1.5px) * -1), 0px)     scale(calc(1 - var(--wobble-scale, .02))); }
+          100% { transform: rotate(360deg) translate(0px, 0px)                   scale(1); }
+        }
+
+        ha-card {
+          position: relative;
+          overflow: visible;
+          background: none !important;
+          border-radius: 50%;
+          -webkit-mask-image: radial-gradient(circle, #000 55%, transparent 95%);
+          mask-image: radial-gradient(circle, #000 55%, transparent 95%);
+
+
+        }
+
+        /* ========== RING 1 (6 colors) ========== */
+        ha-card::before {
+          content: "";
+          position: absolute;
+          inset: calc(-1 * var(--r1-bleed, 20px));
+          border-radius: 50%;
+          z-index: 1;
+          pointer-events: none;
+          opacity: calc(var(--r1-opacity, 0) * var(--effect-on, 0));
+          filter: blur(var(--r1-blur, 0px));
+          -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
+          mask-image: radial-gradient(circle, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
+          
+
+          animation: spin-wobble var(--r1-speed, 6s) linear infinite var(--r1-direction, normal);
+          transform: translate(var(--r1-wobble-amp, 2px), 0)
+           scale(calc(1 + var(--r1-wobble-scale, .05)));
+          
+          /* math */
+          --seg: var(--r1-seg, 60deg);       /* 360/6 */
+          --gap: var(--r1-gap, 0deg);        /* transparent gap */
+          --offset: var(--r1-rotate, 0deg);  /* rotation offset */
+
+          background: conic-gradient(
+            from var(--offset),
+          
+            /* Slice 1 */
+            var(--color1) 0deg,
+            var(--color1) calc(var(--seg) - var(--gap)),
+            transparent   calc(var(--seg) - var(--gap)),
+            transparent   var(--seg),
+          
+            /* Slice 2 */
+            var(--color2) var(--seg),
+            var(--color2) calc(2*var(--seg) - var(--gap)),
+            transparent   calc(2*var(--seg) - var(--gap)),
+            transparent   calc(2*var(--seg)),
+          
+            /* Slice 3 */
+            var(--color3) calc(2*var(--seg)),
+            var(--color3) calc(3*var(--seg) - var(--gap)),
+            transparent   calc(3*var(--seg) - var(--gap)),
+            transparent   calc(3*var(--seg)),
+          
+            /* Slice 4 */
+            var(--color4) calc(3*var(--seg)),
+            var(--color4) calc(4*var(--seg) - var(--gap)),
+            transparent   calc(4*var(--seg) - var(--gap)),
+            transparent   calc(4*var(--seg)),
+          
+            /* Slice 5 */
+            var(--color5) calc(4*var(--seg)),
+            var(--color5) calc(5*var(--seg) - var(--gap)),
+            transparent   calc(5*var(--seg) - var(--gap)),
+            transparent   calc(5*var(--seg)),
+          
+            /* Slice 6 */
+            var(--color6) calc(5*var(--seg)),
+            var(--color6) calc(6*var(--seg) - var(--gap)),
+            transparent   calc(6*var(--seg) - var(--gap)),
+            transparent   360deg
+          );
+
+
+          /* ring shape (white shows, black hides) */
+          -webkit-mask: radial-gradient(circle,
+            transparent 0,
+            transparent var(--r1-start, 20px),
+            #fff calc(var(--r1-start, 20px) + var(--r1-fade, 0px)),
+            #fff calc(var(--r1-start, 20px) + var(--r1-fade, 0px) + var(--r1-width, 10px)),
+            transparent calc(var(--r1-start, 20px) + var(--r1-fade, 0px) + var(--r1-width, 10px) + var(--r1-fade, 0px))
+          );
+          mask: radial-gradient(circle,
+            transparent 0,
+            transparent var(--r1-start, 20px),
+            #fff calc(var(--r1-start, 20px) + var(--r1-fade, 0px)),
+            #fff calc(var(--r1-start, 20px) + var(--r1-fade, 0px) + var(--r1-width, 10px)),
+            transparent calc(var(--r1-start, 20px) + var(--r1-fade, 0px) + var(--r1-width, 10px) + var(--r1-fade, 0px))
+          );
+        }
+
+        /* ========== RING 2 (4 colors) ========== */
+        ha-card::after {
+          content: "";
+          position: absolute;
+          inset: calc(-1 * var(--r2-bleed, 20px));
+          border-radius: 50%;
+          z-index: 0;
+          pointer-events: none;
+          opacity: calc(var(--r2-opacity, 0) * var(--effect-on, 0));
+          filter: blur(var(--r1-blur, 0px));
+          -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
+          mask-image: radial-gradient(circle, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
+          transform-origin: center;
+          animation: spin-wobble var(--r2-speed, 6s) linear infinite var(--r2-direction, normal);
+          transform: translate(var(--r2-wobble-amp, 2px), 0)
+           scale(calc(1 + var(--r2-wobble-scale, .05)));
+
+          --seg2: 90deg;  /* 360/4 */
+          --gap2: var(--r2-gap, 0deg);
+          --offset2: var(--r2-rotate, 0deg);
+
+          background: conic-gradient(
+            from var(--offset2),
+          
+            /* slice A */
+            var(--color7, cyan) 0deg,
+            var(--color7, cyan) calc(var(--seg2) - var(--gap2)),
+            transparent          calc(var(--seg2) - var(--gap2)),
+            transparent          var(--seg2),
+          
+            /* slice B */
+            var(--color8, lime)  var(--seg2),
+            var(--color8, lime)  calc(2*var(--seg2) - var(--gap2)),
+            transparent           calc(2*var(--seg2) - var(--gap2)),
+            transparent           calc(2*var(--seg2)),
+          
+            /* slice C */
+            var(--color9, yellow) calc(2*var(--seg2)),
+            var(--color9, yellow) calc(3*var(--seg2) - var(--gap2)),
+            transparent            calc(3*var(--seg2) - var(--gap2)),
+            transparent            calc(3*var(--seg2)),
+          
+            /* slice D */
+            var(--color10, orange) calc(3*var(--seg2)),
+            var(--color10, orange) calc(4*var(--seg2) - var(--gap2)),
+            transparent             calc(4*var(--seg2) - var(--gap2)),
+            transparent             360deg
+          );
+
+          -webkit-mask: radial-gradient(circle,
+            transparent 0,
+            transparent var(--r2-start, 30px),
+            #fff calc(var(--r2-start, 30px) + var(--r2-fade, 0px)),
+            #fff calc(var(--r2-start, 30px) + var(--r2-fade, 0px) + var(--r2-width, 8px)),
+            transparent calc(var(--r2-start, 30px) + var(--r2-fade, 0px) + var(--r2-width, 8px) + var(--r2-fade, 0px))
+          );
+          mask: radial-gradient(circle,
+            transparent 0,
+            transparent var(--r2-start, 30px),
+            #fff calc(var(--r2-start, 30px) + var(--r2-fade, 0px)),
+            #fff calc(var(--r2-start, 30px) + var(--r2-fade, 0px) + var(--r2-width, 8px)),
+            transparent calc(var(--r2-start, 30px) + var(--r2-fade, 0px) + var(--r2-width, 8px) + var(--r2-fade, 0px))
+          );
+        }
+views:
+  - title: Home
+    path: home
+    cards:
+      - square: false
+        type: grid
+        columns: 7
+        cards:
+          - type: custom:button-card
+            template: stack3_center
+            entity: light.living
+            custom_fields:
+              effects:
+                card:
+                  type: custom:button-card
+                  template: button_effects
+                  styles:
+                    card:
+                      - '--effect-on': 1
+                      - '--r1-opacity': 1
+                      - '--r1-start': 20px
+                      - '--r1-width': 5px
+                      - '--r1-fade': 3px
+                      - '--r1-gap': 00deg
+                      - '--r1-rotate': 0deg
+                      - '--r1-anim': spin
+                      - '--r1-speed': 12s
+                      - '--r1-direction': normal
+                      - '--r1-blur': 6px
+                      - '--color1': '#FFB84D'
+                      - '--color2': '#FFC55F'
+                      - '--color3': '#FFD272'
+                      - '--color4': '#FFC55F'
+                      - '--color5': '#FFB84D'
+                      - '--color6': '#FFE09B'
+                      - '--r2-opacity': 0
+              casing:
+                card:
+                  type: custom:button-card
+                  template: casing_properties
+              button:
+                card:
+                  type: custom:button-card
+                  template: button_properties
+                  entity: light.living
+                  icon: mdi:lightbulb
+                  tap_action:
+                    action: toggle
+                  styles:
+                    icon:
+                      - color: |
+                          [[[
+                            return entity.state === 'on' ? '#e8cb3c' : '#777';
+                          ]]]
+                    card:
+                      - '--effect-on': |
+                          [[[
+                            return entity.state === 'on' ? 1 : 0;
+                          ]]]
+          - type: custom:button-card
+            template: stack3_center
+            entity: light.living
+            custom_fields:
+              effects:
+                card:
+                  type: custom:button-card
+                  template: button_effects
+                  styles:
+                    card:
+                      - '--effect-on': |
+                          [[[
+                            const eff = states['light.living']?.attributes?.effect || 'none';
+                            return (eff === 'Daylight') ? 1 : 0;
+                          ]]]
+                      - '--r1-opacity': 1
+                      - '--r1-start': 20px
+                      - '--r1-width': 5px
+                      - '--r1-fade': 3px
+                      - '--r1-gap': 00deg
+                      - '--r1-rotate': 0deg
+                      - '--r1-anim': spin
+                      - '--r1-speed': 12s
+                      - '--r1-direction': normal
+                      - '--r1-blur': 6px
+                      - '--color1': '#F8F5E9'
+                      - '--color2': '#F7F3E2'
+                      - '--color3': '#FAF6EC'
+                      - '--color4': '#F6F1DE'
+                      - '--color5': '#F9F4E6'
+                      - '--color6': '#F3EDDA'
+                      - '--r2-opacity': 0
+              casing:
+                card:
+                  type: custom:button-card
+                  template: casing_properties
+              button:
+                card:
+                  type: custom:button-card
+                  template: button_properties
+                  entity: light.living
+                  icon:
+                    - display: none
+                  variables:
+                    effect_target: Daylight
+                    card_color_on: '#F9F4E6'
+                  tap_action:
+                    action: call-service
+                    service: light.turn_on
+                    target:
+                      entity_id: light.living
+                    data:
+                      effect: Daylight
+          - type: custom:button-card
+            template: stack3_center
+            entity: light.living
+            custom_fields:
+              effects:
+                card:
+                  type: custom:button-card
+                  entity: light.living
+                  template: button_effects
+                  styles:
+                    card:
+                      - '--effect-on': |
+                          [[[
+                            const eff = states['light.living']?.attributes?.effect || 'none';
+                            return (eff === 'Warm white') ? 1 : 0;
+                          ]]]
+                      - '--r1-opacity': 1
+                      - '--r1-start': 20px
+                      - '--r1-width': 5px
+                      - '--r1-fade': 3px
+                      - '--r1-gap': 00deg
+                      - '--r1-rotate': 0deg
+                      - '--r1-anim': spin
+                      - '--r1-speed': 12s
+                      - '--r1-direction': normal
+                      - '--r1-blur': 6px
+                      - '--color1': '#F9F3D9'
+                      - '--color2': '#FAEFCB'
+                      - '--color3': '#F7EAC0'
+                      - '--color4': '#F6E6B4'
+                      - '--color5': '#F9F0C8'
+                      - '--color6': '#F4E3AE'
+                      - '--r2-opacity': 0
+              casing:
+                card:
+                  type: custom:button-card
+                  template: casing_properties
+              button:
+                card:
+                  type: custom:button-card
+                  template: button_properties
+                  entity: light.living
+                  icon:
+                    - display: none
+                  variables:
+                    effect_target: Warm white
+                    card_color_on: '#F6E6B4'
+                  tap_action:
+                    action: call-service
+                    service: light.turn_on
+                    target:
+                      entity_id: light.living
+                    data:
+                      effect: Warm white
+          - type: custom:button-card
+            template: stack3_center
+            entity: light.living
+            custom_fields:
+              effects:
+                card:
+                  type: custom:button-card
+                  template: button_effects
+                  styles:
+                    card:
+                      - '--effect-on': |
+                          [[[
+                            const eff = states['light.living']?.attributes?.effect || 'none';
+                            return (eff === 'TV time') ? 1 : 0;
+                          ]]]
+                      - '--r1-opacity': 0.5
+                      - '--r1-start': 20px
+                      - '--r1-width': 5px
+                      - '--r1-fade': 4px
+                      - '--r1-gap': 00deg
+                      - '--r1-rotate': 0deg
+                      - '--r1-anim': spin
+                      - '--r1-speed': 12s
+                      - '--r1-direction': normal
+                      - '--r1-blur': 2px
+                      - '--color1': '#CFE8FF'
+                      - '--color2': '#B9DAFF'
+                      - '--color3': '#A8CFFF'
+                      - '--color4': '#96C4FF'
+                      - '--color5': '#B3D5FF'
+                      - '--color6': '#D8EDFF'
+                      - '--r2-opacity': 1
+                      - '--r2-start': 21px
+                      - '--r2-width': 7px
+                      - '--r2-fade': 3px
+                      - '--r2-blur': 5px
+                      - '--r2-gap': 6deg
+                      - '--r2-speed': 5s
+                      - '--r2-rotate': '-90deg'
+                      - '--color7': '#8DBEFF'
+                      - '--color8': '#76AEFF'
+                      - '--color9': '#5A9BFF'
+                      - '--color10': '#3E88FF'
+              casing:
+                card:
+                  type: custom:button-card
+                  template: casing_properties
+              button:
+                card:
+                  type: custom:button-card
+                  template: button_properties
+                  entity: light.living
+                  icon: mdi:television-classic
+                  variables:
+                    effect_target: TV time
+                    icon_color_on: '#4886c2'
+                    card_color_on: '#8DBEFF'
+                  tap_action:
+                    action: call-service
+                    service: light.turn_on
+                    target:
+                      entity_id: light.living
+                    data:
+                      effect: TV time
+                  styles:
+                    icon:
+                      - width: 18px
+                      - height: 18px
+          - type: custom:button-card
+            template: stack3_center
+            entity: light.living
+            custom_fields:
+              effects:
+                card:
+                  type: custom:button-card
+                  template: button_effects
+                  styles:
+                    card:
+                      - '--effect-on': |
+                          [[[
+                            const eff = states['light.living']?.attributes?.effect || 'none';
+                            return (eff === 'Christmas') ? 1 : 0;
+                          ]]]
+                      - '--r1-opacity': 1
+                      - '--r1-speed': 10s
+                      - '--r1-start': 20px
+                      - '--r1-width': 10px
+                      - '--r1-fade': 4px
+                      - '--r1-blur': 2px
+                      - '--r1-gap': 20deg
+                      - '--r1-rotate': 0deg
+                      - '--r1-wobble-amp': 1.5px
+                      - '--r1-wobble-scale': 0.5
+                      - '--color1': '#FF3B30'
+                      - '--color2': '#00C851'
+                      - '--color3': '#FFD700'
+                      - '--color4': '#FF3B30'
+                      - '--color5': '#00C851'
+                      - '--color6': '#FFF4CC'
+                      - '--r2-opacity': 1
+                      - '--r2-speed': 8s
+                      - '--r2-direction': reverse
+                      - '--r2-start': 21px
+                      - '--r2-width': 7px
+                      - '--r2-fade': 4px
+                      - '--r2-blur': 2px
+                      - '--r2-gap': 20deg
+                      - '--r2-rotate': 180deg
+                      - '--color7': '#C62828'
+                      - '--color8': '#2E7D32'
+                      - '--color9': '#FFD54F'
+                      - '--color10': '#8E0000'
+              casing:
+                card:
+                  type: custom:button-card
+                  template: casing_properties
+              button:
+                card:
+                  type: custom:button-card
+                  template: button_properties
+                  entity: light.living
+                  icon: mdi:pine-tree
+                  variables:
+                    effect_target: Christmas
+                    icon_color_on: '#2fa31c'
+                  tap_action:
+                    action: call-service
+                    service: light.turn_on
+                    target:
+                      entity_id: light.living
+                    data:
+                      effect: Christmas
+          - type: custom:button-card
+            template: stack3_center
+            entity: light.living
+            custom_fields:
+              effects:
+                card:
+                  type: custom:button-card
+                  template: button_effects
+                  styles:
+                    card:
+                      - '--effect-on': |
+                          [[[
+                            const eff = states['light.living']?.attributes?.effect || 'none';
+                            return (eff === 'Fireplace') ? 1 : 0;
+                          ]]]
+                      - '--r1-opacity': 0.9
+                      - '--r1-speed': 12s
+                      - '--r1-start': 18px
+                      - '--r1-width': 12px
+                      - '--r1-fade': 6px
+                      - '--r1-blur': 3px
+                      - '--r1-gap': 5deg
+                      - '--r1-rotate': 0deg
+                      - '--r1-wobble-amp': 2px
+                      - '--r1-wobble-scale': 0.7
+                      - '--color1': '#FF4500'
+                      - '--color2': '#FF8C00'
+                      - '--color3': '#FFD700'
+                      - '--color4': '#FFD272'
+                      - '--color5': '#FF7F50'
+                      - '--color6': '#FFDAB9'
+                      - '--r2-opacity': 0.8
+                      - '--r2-speed': 9s
+                      - '--r2-direction': reverse
+                      - '--r2-start': 22px
+                      - '--r2-width': 8px
+                      - '--r2-fade': 5px
+                      - '--r2-blur': 2.5px
+                      - '--r2-gap': 25deg
+                      - '--r2-rotate': 180deg
+                      - '--r2-wobble-amp': 1.8px
+                      - '--r2-wobble-scale': 0.6
+                      - '--color7': '#DC143C'
+                      - '--color8': '#FF0000'
+                      - '--color9': '#FFD272'
+                      - '--color10': '#CD5C5C'
+              casing:
+                card:
+                  type: custom:button-card
+                  template: casing_properties
+              button:
+                card:
+                  type: custom:button-card
+                  template: button_properties
+                  entity: light.living
+                  icon: mdi:fireplace
+                  variables:
+                    effect_target: Fireplace
+                    icon_color_on: '#ff8c42'
+                    card_color_on: '#FFE09B'
+                  tap_action:
+                    action: call-service
+                    service: light.turn_on
+                    target:
+                      entity_id: light.living
+                    data:
+                      effect: Fireplace
+          - type: custom:button-card
+            template: stack3_center
+            entity: light.living
+            custom_fields:
+              effects:
+                card:
+                  type: custom:button-card
+                  template: button_effects
+                  styles:
+                    card:
+                      - '--effect-on': |
+                          [[[
+                            const eff = states['light.living']?.attributes?.effect || 'none';
+                            return (eff === 'Party') ? 1 : 0;
+                          ]]]
+                      - '--r1-opacity': 0.95
+                      - '--r1-speed': 5s
+                      - '--r1-start': 20px
+                      - '--r1-width': 15px
+                      - '--r1-fade': 8px
+                      - '--r1-blur': 4px
+                      - '--r1-gap': 45deg
+                      - '--r1-rotate': 0deg
+                      - '--r1-wobble-amp': 3px
+                      - '--r1-wobble-scale': 1
+                      - '--color1': '#FF00FF'
+                      - '--color2': '#00FFFF'
+                      - '--color3': '#FF00FF'
+                      - '--color4': '#FFFF00'
+                      - '--color5': '#00FF00'
+                      - '--color6': '#FF00FF'
+                      - '--r2-opacity': 0.9
+                      - '--r2-speed': 4s
+                      - '--r2-direction': reverse
+                      - '--r2-start': 25px
+                      - '--r2-width': 12px
+                      - '--r2-fade': 7px
+                      - '--r2-blur': 3.5px
+                      - '--r2-gap': 40deg
+                      - '--r2-rotate': 180deg
+                      - '--r2-wobble-amp': 2.5px
+                      - '--r2-wobble-scale': 0.9
+                      - '--color7': '#FF0000'
+                      - '--color8': '#00FF00'
+                      - '--color9': '#0000FF'
+                      - '--color10': '#FF00FF'
+              casing:
+                card:
+                  type: custom:button-card
+                  template: casing_properties
+              button:
+                card:
+                  type: custom:button-card
+                  template: button_properties
+                  entity: light.living
+                  icon: mdi:balloon
+                  variables:
+                    effect_target: Party
+                    icon_color_on: '#ff00ff'
+                    card_color_on: '#00FF00'
+                  tap_action:
+                    action: call-service
+                    service: light.turn_on
+                    target:
+                      entity_id: light.living
+                    data:
+                      effect: Party
