@@ -155,11 +155,10 @@ button_card_templates:
           filter: blur(var(--r1-blur, 0px));
           -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
           mask-image: radial-gradient(circle, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
-          
+          --wobble-amp:   var(--r1-wobble-amp, 1.5px);
+          --wobble-scale: var(--r1-wobble-scale, .02);
 
           animation: spin-wobble var(--r1-speed, 6s) linear infinite var(--r1-direction, normal);
-          transform: translate(var(--r1-wobble-amp, 2px), 0)
-           scale(calc(1 + var(--r1-wobble-scale, .05)));
           
           /* math */
           --seg: var(--r1-seg, 60deg);       /* 360/6 */
@@ -233,13 +232,14 @@ button_card_templates:
           z-index: 0;
           pointer-events: none;
           opacity: calc(var(--r2-opacity, 0) * var(--effect-on, 0));
-          filter: blur(var(--r1-blur, 0px));
+          filter: blur(var(--r2-blur, 0px));
           -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
           mask-image: radial-gradient(circle, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
           transform-origin: center;
+          --wobble-amp:   var(--r2-wobble-amp, 1.5px);
+          --wobble-scale: var(--r2-wobble-scale, .02);
           animation: spin-wobble var(--r2-speed, 6s) linear infinite var(--r2-direction, normal);
-          transform: translate(var(--r2-wobble-amp, 2px), 0)
-           scale(calc(1 + var(--r2-wobble-scale, .05)));
+
 
           --seg2: 90deg;  /* 360/4 */
           --gap2: var(--r2-gap, 0deg);
@@ -287,13 +287,13 @@ button_card_templates:
             #fff calc(var(--r2-start, 30px) + var(--r2-fade, 0px) + var(--r2-width, 8px)),
             transparent calc(var(--r2-start, 30px) + var(--r2-fade, 0px) + var(--r2-width, 8px) + var(--r2-fade, 0px))
           );
-        }
+        }    
 views:
   - title: Home
     path: home
     cards:
-      - square: false
-        type: grid
+      - type: grid
+        square: false
         columns: 7
         cards:
           - type: custom:button-card
@@ -306,7 +306,12 @@ views:
                   template: button_effects
                   styles:
                     card:
-                      - '--effect-on': 1
+                      - '--effect-on': |
+                          [[[
+                            return entity.state === 'on' ? 1 : 0; ;
+                          ]]]
+                      - '--r1-wobble-amp': 0.3px
+                      - '--r1-wobble-scale': 0.1
                       - '--r1-opacity': 1
                       - '--r1-start': 20px
                       - '--r1-width': 5px
@@ -347,6 +352,27 @@ views:
                           [[[
                             return entity.state === 'on' ? 1 : 0;
                           ]]]
+                  hold_action:
+                    action: call-service
+                    service: browser_mod.popup
+                    data:
+                      deviceID:
+                        - this
+                      title: Living – brightness
+                      content:
+                        type: tile
+                        entity: light.living
+                        features:
+                          - type: light-brightness
+                    service_data:
+                      deviceID:
+                        - this
+                      title: Living – brightness
+                      content:
+                        type: tile
+                        entity: light.living
+                        features:
+                          - type: light-brightness
           - type: custom:button-card
             template: stack3_center
             entity: light.living
@@ -417,6 +443,8 @@ views:
                             return (eff === 'Warm white') ? 1 : 0;
                           ]]]
                       - '--r1-opacity': 1
+                      - '--r1-wobble-amp': 0.5px
+                      - '--r1-wobble-scale': 0.2
                       - '--r1-start': 20px
                       - '--r1-width': 5px
                       - '--r1-fade': 3px
@@ -469,7 +497,7 @@ views:
                             const eff = states['light.living']?.attributes?.effect || 'none';
                             return (eff === 'TV time') ? 1 : 0;
                           ]]]
-                      - '--r1-opacity': 0.5
+                      - '--r1-opacity': 1
                       - '--r1-start': 20px
                       - '--r1-width': 5px
                       - '--r1-fade': 4px
@@ -491,8 +519,9 @@ views:
                       - '--r2-fade': 3px
                       - '--r2-blur': 5px
                       - '--r2-gap': 6deg
-                      - '--r2-speed': 5s
+                      - '--r2-speed': 7s
                       - '--r2-rotate': '-90deg'
+                      - '--r2-direction': reverse
                       - '--color7': '#8DBEFF'
                       - '--color8': '#76AEFF'
                       - '--color9': '#5A9BFF'
